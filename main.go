@@ -1,14 +1,18 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"log"
 	"os"
 
+	_ "github.com/lib/pq"
 	"github.com/marintan01/gator/internal/config"
+	"github.com/marintan01/gator/internal/database"
 )
 
 type state struct {
+	db  *database.Queries
 	cfg *config.Config
 }
 
@@ -18,13 +22,24 @@ func main() {
 		log.Fatalf("%v", err)
 	}
 
-	currentState := state{&cfg}
+	db, err := sql.Open("postgres", cfg.DBURL)
+	dbQueries := database.New(db)
+
+	currentState := state{
+		dbQueries,
+		&cfg,
+	}
 
 	myCommands := commands{
 		commandMap: make(map[string]func(*state, command) error),
 	}
 
+	// Command list
 	myCommands.register("login", handlerLogin)
+	myCommands.register("register", handlerRegister)
+	myCommands.register("reset", handlerReset)
+	myCommands.register("users", handlerGetUsers)
+	// END command list
 
 	if len(os.Args) < 2 {
 		fmt.Println("Needs more arguments")
@@ -39,20 +54,4 @@ func main() {
 		os.Exit(1)
 	}
 
-}
-
-func handlerLogin(s *state, cmd command) error {
-	if len(cmd.arguments) == 0 {
-		return fmt.Errorf("mancano gli argomenti")
-	}
-
-	userName := cmd.arguments[0]
-	err := s.cfg.SetUser(userName)
-	if err != nil {
-		return err
-	}
-
-	fmt.Printf("The user %s has been set", userName)
-
-	return nil
 }
