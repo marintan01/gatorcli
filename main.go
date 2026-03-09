@@ -9,11 +9,13 @@ import (
 	_ "github.com/lib/pq"
 	"github.com/marintan01/gator/internal/config"
 	"github.com/marintan01/gator/internal/database"
+	"github.com/marintan01/gator/internal/rssapi"
 )
 
 type state struct {
-	db  *database.Queries
-	cfg *config.Config
+	db     *database.Queries
+	cfg    *config.Config
+	client *rssapi.Client
 }
 
 func main() {
@@ -28,6 +30,7 @@ func main() {
 	currentState := state{
 		dbQueries,
 		&cfg,
+		&rssapi.Client{},
 	}
 
 	myCommands := commands{
@@ -39,6 +42,11 @@ func main() {
 	myCommands.register("register", handlerRegister)
 	myCommands.register("reset", handlerReset)
 	myCommands.register("users", handlerGetUsers)
+	myCommands.register("agg", handlerAggregate)
+	myCommands.register("addfeed", handlerAddFeed)
+	myCommands.register("feeds", handlerFeeds)
+	myCommands.register("follow", handlerFollow)
+	myCommands.register("following", handlerFollowing)
 	// END command list
 
 	if len(os.Args) < 2 {
