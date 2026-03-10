@@ -11,18 +11,13 @@ import (
 	"github.com/marintan01/gator/internal/database"
 )
 
-func handlerFollow(s *state, cmd command) error {
+func handlerFollow(s *state, cmd command, user database.User) error {
 
 	if len(cmd.arguments) <= 0 {
 		return fmt.Errorf("mancano gli argomenti")
 	}
 	url := cmd.arguments[0]
 	feed, err := s.db.GetFeedsByUrl(context.Background(), url)
-	if err != nil {
-		return err
-	}
-
-	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
 	if err != nil {
 		return err
 	}
@@ -49,12 +44,7 @@ func handlerFollow(s *state, cmd command) error {
 
 }
 
-func handlerFollowing(s *state, cmd command) error {
-
-	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
-	if err != nil {
-		return err
-	}
+func handlerFollowing(s *state, cmd command, user database.User) error {
 
 	following, err := s.db.GetFeedFollowsForUser(context.Background(), user.ID)
 
@@ -66,6 +56,37 @@ func handlerFollowing(s *state, cmd command) error {
 	for _, follow := range following {
 		fmt.Printf("following:\n%+v\n", follow)
 	}
+	return nil
+
+}
+
+func handlerUnfollow(s *state, cmd command, user database.User) error {
+
+	if len(cmd.arguments) <= 0 {
+		return fmt.Errorf("manca una argomento, devi inserire url del feed da unfolloware")
+	}
+	feed_url := cmd.arguments[0]
+
+	feed, err := s.db.GetFeedsByUrl(context.Background(), feed_url)
+	if err != nil {
+		log.Fatal("ERROR(handlerUnfollow)) feed non trovato: ", err)
+		os.Exit(1)
+	}
+
+	err = s.db.UnfollowFeedForUser(
+		context.Background(),
+		database.UnfollowFeedForUserParams{
+			UserID: user.ID,
+			FeedID: feed.ID,
+		},
+	)
+
+	if err != nil {
+		log.Fatal("ERROR(handlerUnfollow)): ", err)
+		os.Exit(1)
+	}
+
+	fmt.Printf("Hey %s hi unfollowato %s complimenti!\n", user.Name, feed.Name)
 	return nil
 
 }

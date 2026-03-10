@@ -39,14 +39,15 @@ func main() {
 
 	// Command list
 	myCommands.register("login", handlerLogin)
-	myCommands.register("register", handlerRegister)
+	myCommands.register("register", middlewareLoggedIn(handlerRegister))
 	myCommands.register("reset", handlerReset)
 	myCommands.register("users", handlerGetUsers)
 	myCommands.register("agg", handlerAggregate)
-	myCommands.register("addfeed", handlerAddFeed)
-	myCommands.register("feeds", handlerFeeds)
-	myCommands.register("follow", handlerFollow)
-	myCommands.register("following", handlerFollowing)
+	myCommands.register("addfeed", middlewareLoggedIn(handlerAddFeed))
+	myCommands.register("feeds", middlewareLoggedIn(handlerFeeds))
+	myCommands.register("follow", middlewareLoggedIn(handlerFollow))
+	myCommands.register("following", middlewareLoggedIn(handlerFollowing))
+	myCommands.register("unfollow", middlewareLoggedIn(handlerUnfollow))
 	// END command list
 
 	if len(os.Args) < 2 {

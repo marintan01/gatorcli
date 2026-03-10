@@ -23,3 +23,8 @@ SELECT users.name, feeds.name FROM feed_follows
 JOIN users ON feed_follows.user_id = users.id
 JOIN feeds ON feed_follows.feed_id = feeds.id
 WHERE users.id = $1;
+
+-- name: UnfollowFeedForUser :exec
+DELETE FROM feed_follows
+WHERE feed_follows.user_id = $1
+AND feed_follows.feed_id = $2;

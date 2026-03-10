@@ -12,17 +12,13 @@ import (
 	"github.com/marintan01/gator/internal/database"
 )
 
-func handlerAddFeed(s *state, cmd command) error {
+func handlerAddFeed(s *state, cmd command, user database.User) error {
 
 	if len(cmd.arguments) <= 1 {
 		return fmt.Errorf("mancano gli argomenti")
 	}
 	name := cmd.arguments[0]
 	url := cmd.arguments[1]
-	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
-	if err != nil {
-		return err
-	}
 
 	feed, err := s.db.AddFeed(
 		context.Background(),
@@ -44,7 +40,7 @@ func handlerAddFeed(s *state, cmd command) error {
 	fmt.Printf("add feed:\n%+v\n", feed)
 
 	cmd.arguments = []string{url}
-	err = handlerFollow(s, cmd)
+	err = handlerFollow(s, cmd, user)
 	if err != nil {
 		return err
 	}
@@ -52,7 +48,7 @@ func handlerAddFeed(s *state, cmd command) error {
 
 }
 
-func handlerFeeds(s *state, cmd command) error {
+func handlerFeeds(s *state, cmd command, user database.User) error {
 	feeds, err := s.db.Feeds(context.Background())
 	if err != nil {
 		return err
@@ -63,7 +59,6 @@ func handlerFeeds(s *state, cmd command) error {
 		fmt.Println("feed:")
 		fmt.Println(feed.Name)
 		fmt.Println(feed.Url)
-		user, err := s.db.GetUserById(context.Background(), feed.UserID)
 		if err != nil {
 			fmt.Println(feed.UserID)
 			errorList = append(errorList, fmt.Errorf("ERROR(handlerFeeds): user not matched %w", err))

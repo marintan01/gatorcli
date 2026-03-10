@@ -27,6 +27,7 @@ func handlerLogin(s *state, cmd command) error {
 	if len(cmd.arguments) == 0 {
 		return fmt.Errorf("mancano gli argomenti")
 	}
+
 	userName := cmd.arguments[0]
 
 	user, err := s.db.GetUser(context.Background(), userName)
@@ -46,7 +47,7 @@ func handlerLogin(s *state, cmd command) error {
 	return nil
 }
 
-func handlerRegister(s *state, cmd command) error {
+func handlerRegister(s *state, cmd command, user database.User) error {
 	if len(cmd.arguments) == 0 {
 		return fmt.Errorf("mancano gli argomenti")
 	}
