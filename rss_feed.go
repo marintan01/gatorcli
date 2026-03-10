@@ -2,11 +2,15 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"encoding/xml"
+	"fmt"
 	"html"
 	"io"
 	"net/http"
+	"time"
 
+	"github.com/marintan01/gator/internal/database"
 	"github.com/marintan01/gator/rss"
 )
 
@@ -46,4 +50,34 @@ func fetchFeed(ctx context.Context, feedURL string) (*rss.RSSFeed, error) {
 	}
 
 	return &rssFeed, nil
+}
+
+func scrapeFeeds(ctx context.Context, s *state) {
+
+	feed, err := s.db.GetNextFeedToFetch(ctx)
+	if err != nil {
+		fmt.Errorf("ERROR(scrapeFeeds): %w", err)
+	}
+
+	err = s.db.MarkFeedFetched(
+		context.Background(),
+		database.MarkFeedFetchedParams{
+			LastFetchedAt: sql.NullTime{Time: time.Now(), Valid: true},
+			ID:            feed.ID,
+		},
+	)
+	if err != nil {
+		fmt.Errorf("ERROR(scrapeFeeds): not able to mark feed as fetched %w", err)
+	}
+
+	rssFeed, err := fetchFeed(ctx, feed.Url)
+	if err != nil {
+		fmt.Errorf("ERROR(scrapeFeeds): not able to fetchFeed - %w", err)
+	}
+
+	fmt.Printf("Gli item del link %s sono:\n", feed.Url)
+	for index, item := range rssFeed.Channel.Item {
+		fmt.Printf("item %d: %s\n", index, item.Title)
+
+	}
 }
