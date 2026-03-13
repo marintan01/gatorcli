@@ -14,8 +14,8 @@ import (
 
 func handlerAddFeed(s *state, cmd command, user database.User) error {
 
-	if len(cmd.arguments) <= 1 {
-		return fmt.Errorf("mancano gli argomenti")
+	if len(cmd.arguments) < 2 {
+		return fmt.Errorf("usage: %s <name> <url>", cmd.Name)
 	}
 	name := cmd.arguments[0]
 	url := cmd.arguments[1]

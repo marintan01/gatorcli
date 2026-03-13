@@ -13,8 +13,8 @@ import (
 
 func handlerFollow(s *state, cmd command, user database.User) error {
 
-	if len(cmd.arguments) <= 0 {
-		return fmt.Errorf("mancano gli argomenti")
+	if len(cmd.arguments) < 1 {
+		return fmt.Errorf("usage: %s <url>\n", cmd.Name)
 	}
 	url := cmd.arguments[0]
 	feed, err := s.db.GetFeedsByUrl(context.Background(), url)
@@ -22,7 +22,7 @@ func handlerFollow(s *state, cmd command, user database.User) error {
 		return err
 	}
 
-	fmt.Printf("lui vuole aggiungere %s, questo %s", s.cfg.CurrentUserName, feed.Name)
+	fmt.Printf("lui vuole aggiungere %s, questo %s\n", s.cfg.CurrentUserName, feed.Name)
 	feedFollow, err := s.db.CreateFeedFollow(
 		context.Background(),
 		database.CreateFeedFollowParams{
@@ -35,7 +35,7 @@ func handlerFollow(s *state, cmd command, user database.User) error {
 	)
 
 	if err != nil {
-		log.Fatal("ERROR(handlerAddFollow): ", err)
+		log.Fatal("ERROR(handlerAddFollow): %w", err)
 		os.Exit(1)
 	}
 
@@ -49,7 +49,7 @@ func handlerFollowing(s *state, cmd command, user database.User) error {
 	following, err := s.db.GetFeedFollowsForUser(context.Background(), user.ID)
 
 	if err != nil {
-		log.Fatal("ERROR(handlerAddFeed): ", err)
+		log.Fatal("ERROR(handlerAddFeed): \n", err)
 		os.Exit(1)
 	}
 
@@ -62,14 +62,14 @@ func handlerFollowing(s *state, cmd command, user database.User) error {
 
 func handlerUnfollow(s *state, cmd command, user database.User) error {
 
-	if len(cmd.arguments) <= 0 {
-		return fmt.Errorf("manca una argomento, devi inserire url del feed da unfolloware")
+	if len(cmd.arguments) < 1 {
+		return fmt.Errorf("usage: %s <url>\n", cmd.Name)
 	}
 	feed_url := cmd.arguments[0]
 
 	feed, err := s.db.GetFeedsByUrl(context.Background(), feed_url)
 	if err != nil {
-		log.Fatal("ERROR(handlerUnfollow)) feed non trovato: ", err)
+		log.Fatal("ERROR(handlerUnfollow)) feed non trovato: \n", err)
 		os.Exit(1)
 	}
 
@@ -82,7 +82,7 @@ func handlerUnfollow(s *state, cmd command, user database.User) error {
 	)
 
 	if err != nil {
-		log.Fatal("ERROR(handlerUnfollow)): ", err)
+		log.Fatal("ERROR(handlerUnfollow)): \n", err)
 		os.Exit(1)
 	}
 

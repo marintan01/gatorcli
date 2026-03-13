@@ -5,7 +5,7 @@ import (
 )
 
 type command struct {
-	name      string
+	Name      string
 	arguments []string
 }
 
@@ -18,7 +18,7 @@ func (c *commands) register(name string, f func(*state, command) error) {
 }
 
 func (c *commands) run(s *state, cmd command) error {
-	function, ok := c.commandMap[cmd.name]
+	function, ok := c.commandMap[cmd.Name]
 	if !ok {
 		return fmt.Errorf("comando non trovato eseguibile")
 	}

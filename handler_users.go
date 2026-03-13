@@ -25,7 +25,7 @@ func handlerReset(s *state, cmd command) error {
 
 func handlerLogin(s *state, cmd command) error {
 	if len(cmd.arguments) == 0 {
-		return fmt.Errorf("mancano gli argomenti")
+		return fmt.Errorf("usage: %s <name>", cmd.Name)
 	}
 
 	userName := cmd.arguments[0]
@@ -47,9 +47,9 @@ func handlerLogin(s *state, cmd command) error {
 	return nil
 }
 
-func handlerRegister(s *state, cmd command, user database.User) error {
-	if len(cmd.arguments) == 0 {
-		return fmt.Errorf("mancano gli argomenti")
+func handlerRegister(s *state, cmd command) error {
+	if len(cmd.arguments) < 1 {
+		return fmt.Errorf("usage: %s <name>", cmd.Name)
 	}
 
 	userName := cmd.arguments[0]
@@ -64,7 +64,7 @@ func handlerRegister(s *state, cmd command, user database.User) error {
 	)
 
 	if err != nil {
-		log.Fatal("ERROR: ", err)
+		log.Fatal("ERROR(handlerRegister): ", err)
 		os.Exit(1)
 	}
 
